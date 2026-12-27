@@ -54,13 +54,16 @@
         </div>
       </div>
 
-      <div class="flex bg-slate-100 p-1 rounded-lg">
+      <div class="flex bg-slate-100 p-1 rounded-lg gap-1">
         <button id="authTabLogin" type="button" class="flex-1 py-2 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm">Login</button>
+        <button id="authTabOtp" type="button" class="flex-1 py-2 text-xs font-semibold rounded-md text-slate-500">Email Link</button>
         <button id="authTabSignup" type="button" class="flex-1 py-2 text-xs font-semibold rounded-md text-slate-500">Create Account</button>
       </div>
 
       <div id="authError" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+      <div id="authSuccess" class="hidden text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2"></div>
 
+      <!-- Password Login / Signup Form -->
       <form id="authForm" class="space-y-4">
         <div id="authNameWrap" class="hidden">
           <label class="block text-xs font-medium text-slate-700 mb-1">Full Name *</label>
@@ -71,13 +74,28 @@
           <input id="authEmail" required type="email" placeholder="you@company.com" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">Password *</label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-medium text-slate-700">Password *</label>
+            <button id="forgotPasswordBtn" type="button" class="text-[11px] font-medium text-brand-600 hover:text-brand-700">Forgot Password?</button>
+          </div>
           <input id="authPassword" required type="password" minlength="6" placeholder="Minimum 6 characters" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
         </div>
         <button id="authSubmitBtn" type="submit" class="w-full py-2.5 text-sm font-semibold text-white bg-brand-600 rounded-lg hover:bg-brand-700 shadow-sm transition-colors">
           Sign In to CRM
         </button>
       </form>
+
+      <!-- Email Passwordless Login Link Panel -->
+      <div id="otpPanel" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Email Address *</label>
+          <input id="otpEmailInput" type="email" placeholder="you@company.com" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500" />
+        </div>
+        <button id="sendEmailLinkBtn" type="button" class="w-full py-2.5 text-sm font-semibold text-white bg-brand-600 rounded-lg hover:bg-brand-700 shadow-sm transition-colors">
+          Send Login Link to Email
+        </button>
+        <p class="text-[11px] text-slate-400">Password ke bina login: inbox mein aaye link par click karte hi CRM open ho jayega (100% Free).</p>
+      </div>
 
       <div class="pt-4 border-t border-slate-100 text-center space-y-2">
         <p class="text-[11px] text-slate-400">Pehla signup automatically <strong>Admin</strong> banega. Baaki team members <strong>Sales User</strong> rahenge.</p>
@@ -1120,28 +1138,101 @@
     });
 
     // Auth UI Handlers
-    document.getElementById('authTabLogin').addEventListener('click', () => {
-      authMode = 'login';
-      document.getElementById('authTabLogin').className = 'flex-1 py-2 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm';
-      document.getElementById('authTabSignup').className = 'flex-1 py-2 text-xs font-semibold rounded-md text-slate-500';
-      document.getElementById('authNameWrap').classList.add('hidden');
-      document.getElementById('authSubmitBtn').textContent = 'Sign In to CRM';
+
+
+    function clearAuthMessages() {
       document.getElementById('authError').classList.add('hidden');
-    });
-    document.getElementById('authTabSignup').addEventListener('click', () => {
-      authMode = 'signup';
-      document.getElementById('authTabSignup').className = 'flex-1 py-2 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm';
-      document.getElementById('authTabLogin').className = 'flex-1 py-2 text-xs font-semibold rounded-md text-slate-500';
-      document.getElementById('authNameWrap').classList.remove('hidden');
-      document.getElementById('authSubmitBtn').textContent = 'Create Account';
+      document.getElementById('authSuccess').classList.add('hidden');
+    }
+    function showAuthError(msg) {
+      document.getElementById('authSuccess').classList.add('hidden');
+      const box = document.getElementById('authError');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+    function showAuthSuccess(msg) {
       document.getElementById('authError').classList.add('hidden');
+      const box = document.getElementById('authSuccess');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+    function setActiveAuthTab(tab) {
+      clearAuthMessages();
+      const activeCls = 'flex-1 py-2 text-xs font-semibold rounded-md bg-white text-slate-900 shadow-sm';
+      const idleCls = 'flex-1 py-2 text-xs font-semibold rounded-md text-slate-500';
+      document.getElementById('authTabLogin').className = tab === 'login' ? activeCls : idleCls;
+      document.getElementById('authTabOtp').className = tab === 'otp' ? activeCls : idleCls;
+      document.getElementById('authTabSignup').className = tab === 'signup' ? activeCls : idleCls;
+      document.getElementById('authForm').classList.toggle('hidden', tab === 'otp');
+      document.getElementById('otpPanel').classList.toggle('hidden', tab !== 'otp');
+      document.getElementById('authNameWrap').classList.toggle('hidden', tab !== 'signup');
+      document.getElementById('forgotPasswordBtn').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('authSubmitBtn').textContent = tab === 'signup' ? 'Create Account' : 'Sign In to CRM';
+      authMode = tab;
+    }
+
+    document.getElementById('authTabLogin').addEventListener('click', () => setActiveAuthTab('login'));
+    document.getElementById('authTabOtp').addEventListener('click', () => setActiveAuthTab('otp'));
+    document.getElementById('authTabSignup').addEventListener('click', () => setActiveAuthTab('signup'));
+
+
+
+    // Forgot Password (Password Reset Email)
+    document.getElementById('forgotPasswordBtn').addEventListener('click', async () => {
+      clearAuthMessages();
+      if (!firebaseReady || !auth) return showAuthError('Firebase load nahi hua — internet check karein.');
+      const email = document.getElementById('authEmail').value.trim();
+      if (!email) return showAuthError('Pehle upar apna Email Address likhein, phir Forgot Password dabayein.');
+      try {
+        await auth.sendPasswordResetEmail(email);
+        showAuthSuccess(`Password reset link ${email} par bhej diya gaya hai! Inbox (aur Spam folder) check karein.`);
+      } catch (err) {
+        showAuthError(err.message);
+      }
     });
+
+
+
+    // Email Passwordless Sign-In Link
+    document.getElementById('sendEmailLinkBtn').addEventListener('click', async () => {
+      clearAuthMessages();
+      if (!firebaseReady || !auth) return showAuthError('Firebase load nahi hua — internet check karein.');
+      const email = document.getElementById('otpEmailInput').value.trim();
+      if (!email) return showAuthError('Please enter your email address.');
+      try {
+        await auth.sendSignInLinkToEmail(email, { url: window.location.href.split('?')[0], handleCodeInApp: true });
+        try { localStorage.setItem('leadflow_email_for_signin', email); } catch (e) {}
+        showAuthSuccess(`Login link ${email} par bhej diya gaya hai! Email kholkar link par click karein.`);
+      } catch (err) {
+        if (err.code === 'auth/operation-not-allowed') {
+          showAuthError('Firebase Console → Authentication → Sign-in method → Email/Password mein "Email link (passwordless sign-in)" ON karein.');
+        } else {
+          showAuthError(err.message);
+        }
+      }
+    });
+
+    // Complete Email Link Sign-in automatically when user opens the link
+    if (firebaseReady && auth && auth.isSignInWithEmailLink(window.location.href)) {
+      let savedEmail = '';
+      try { savedEmail = localStorage.getItem('leadflow_email_for_signin') || ''; } catch (e) {}
+      if (savedEmail) {
+        auth.signInWithEmailLink(savedEmail, window.location.href)
+          .then(() => {
+            try { localStorage.removeItem('leadflow_email_for_signin'); } catch (e) {}
+            window.history.replaceState({}, document.title, window.location.pathname);
+          })
+          .catch(err => showAuthError('Email link sign-in failed: ' + err.message));
+      } else {
+        setActiveAuthTab('otp');
+        showAuthError('Verify karne ke liye apna email niche dalein aur dobara link open karein.');
+      }
+    }
 
     document.getElementById('authForm').addEventListener('submit', async e => {
       e.preventDefault();
-      const errBox = document.getElementById('authError');
-      errBox.classList.add('hidden');
-      if (!firebaseReady) { errBox.textContent = 'Firebase SDK load nahi hua — internet connection check karein.'; errBox.classList.remove('hidden'); return; }
+      clearAuthMessages();
+      if (!firebaseReady) return showAuthError('Firebase SDK load nahi hua — internet connection check karein.');
       const email = document.getElementById('authEmail').value.trim();
       const pass = document.getElementById('authPassword').value;
       const name = document.getElementById('authName').value.trim();
@@ -1160,8 +1251,11 @@
           await auth.signInWithEmailAndPassword(email, pass);
         }
       } catch (err) {
-        errBox.textContent = err.message;
-        errBox.classList.remove('hidden');
+        if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') {
+          showAuthError('Email ya password galat hai. Agar password bhul gaye hain toh upar "Forgot Password?" dabayein.');
+        } else {
+          showAuthError(err.message);
+        }
       }
     });
 
