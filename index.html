@@ -50,7 +50,7 @@
         </div>
         <div>
           <h1 class="text-lg font-bold text-slate-900 leading-tight">LeadFlow CRM</h1>
-          <p class="text-xs text-slate-500">Team Sales Hub · Cloud Sync Enabled</p>
+          <p class="text-xs text-slate-500">Sales &amp; Lead Management</p>
         </div>
       </div>
 
@@ -94,15 +94,9 @@
         <button id="sendEmailLinkBtn" type="button" class="w-full py-2.5 text-sm font-semibold text-white bg-brand-600 rounded-lg hover:bg-brand-700 shadow-sm transition-colors">
           Send Login Link to Email
         </button>
-        <p class="text-[11px] text-slate-400">Password ke bina login: inbox mein aaye link par click karte hi CRM open ho jayega (100% Free).</p>
       </div>
 
-      <div class="pt-4 border-t border-slate-100 text-center space-y-2">
-        <p class="text-[11px] text-slate-400">Pehla signup automatically <strong>Admin</strong> banega. Baaki team members <strong>Sales User</strong> rahenge.</p>
-        <button id="enterDemoBtn" type="button" class="text-xs font-medium text-brand-600 hover:text-brand-700 underline underline-offset-2">
-          Preview Demo Mode (bina login ke dekhein)
-        </button>
-      </div>
+
     </div>
   </div>
 
@@ -119,7 +113,7 @@
           </div>
           <div>
             <div class="text-sm font-bold text-slate-900 leading-tight">LeadFlow CRM</div>
-            <div id="sidebarModeLabel" class="text-[11px] text-emerald-600 font-medium">Firebase Cloud</div>
+            <div id="sidebarModeLabel" class="text-[11px] text-emerald-600 font-medium">Cloud Synced</div>
           </div>
         </div>
         <button id="closeSidebarBtn" class="lg:hidden p-1.5 text-slate-500 hover:bg-slate-100 rounded-lg" aria-label="Close menu">
@@ -251,7 +245,7 @@
             <div class="flex items-center justify-between mb-4">
               <div>
                 <h2 class="text-sm font-semibold text-slate-900">Team Performance</h2>
-                <p class="text-xs text-slate-500">Admin view — har member ki assigned leads aur revenue</p>
+                <p class="text-xs text-slate-500">Assigned leads and revenue by member</p>
               </div>
               <button data-goto="team" class="text-xs font-medium text-brand-600 hover:text-brand-700">Manage team</button>
             </div>
@@ -341,7 +335,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
                 <h2 class="text-sm font-semibold text-slate-900">Team Members &amp; Access Roles</h2>
-                <p class="text-xs text-slate-500">Naye team members ko app link share karein aur signup karwayein — yahan se unka role manage karein.</p>
+                <p class="text-xs text-slate-500">Manage member access and roles</p>
               </div>
             </div>
             <div id="teamMembersList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
@@ -685,7 +679,7 @@
       document.getElementById('currentUserAvatar').className = `w-8 h-8 rounded-full ${currentUser.color || 'bg-brand-600'} text-white text-xs font-bold flex items-center justify-center shrink-0`;
       document.getElementById('currentUserName').textContent = currentUser.name;
       document.getElementById('currentUserRoleBadge').textContent = admin ? 'Admin · All Leads' : 'Sales User · My Leads';
-      document.getElementById('sidebarModeLabel').textContent = isDemoMode ? 'Demo Preview' : 'Firebase Cloud';
+      document.getElementById('sidebarModeLabel').textContent = isDemoMode ? 'Demo Preview' : 'Cloud Synced';
       document.getElementById('demoSwitchBtn').classList.toggle('hidden', !isDemoMode);
       document.getElementById('navTeamBtn').classList.toggle('hidden', !admin);
       document.getElementById('adminTeamPerfCard').classList.toggle('hidden', !admin);
@@ -1259,13 +1253,7 @@
       }
     });
 
-    document.getElementById('enterDemoBtn').addEventListener('click', () => {
-      isDemoMode = true;
-      state = createDemoState();
-      currentUser = state.users[0];
-      showApp();
-      showToast('Demo Mode opened — switch roles from sidebar!');
-    });
+
 
     document.getElementById('demoSwitchBtn').addEventListener('click', () => {
       if (!isDemoMode) return;
